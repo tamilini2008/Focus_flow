@@ -1,8 +1,7 @@
+
 // ======================================
 // FOCUSFLOW - STUDENT PRODUCTIVITY
 // ======================================
-
-// STORAGE
 
 const STORAGE_KEY = "focusflow_data_v1";
 
@@ -33,29 +32,21 @@ function saveData() {
 }
 
 function todayString() {
-    const date = new Date();
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, "0");
-    const day = String(date.getDate()).padStart(2, "0");
-    return `${year}-${month}-${day}`;
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 }
 
 function formatDate(date) {
     return new Date(date + "T00:00:00").toLocaleDateString("en-IN", {
-        day: "numeric",
-        month: "short",
-        year: "numeric"
+        day: "numeric", month: "short", year: "numeric"
     });
 }
 
 function escapeHTML(value) {
-    return String(value).replace(/[&<>"']/g, char => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#039;"
-    })[char]);
+    return String(value).replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;",
+        '"': "&quot;", "'": "&#039;"
+    })[c]);
 }
 
 // ======================================
@@ -63,7 +54,6 @@ function escapeHTML(value) {
 // ======================================
 
 document.addEventListener("DOMContentLoaded", () => {
-
     if (data.lightMode) {
         document.body.classList.add("light");
     }
@@ -74,6 +64,7 @@ document.addEventListener("DOMContentLoaded", () => {
     renderPlans();
     renderExams();
     updateAnalytics();
+
     setupNavigation();
     setupModals();
     setupForms();
@@ -82,16 +73,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.getElementById("todayDate").textContent =
         new Date().toLocaleDateString("en-IN", {
-            weekday: "short",
-            day: "numeric",
-            month: "short"
+            weekday: "short", day: "numeric", month: "short"
         });
 
     document.getElementById("welcomeDate").textContent =
         new Date().toLocaleDateString("en-IN", {
-            weekday: "long",
-            day: "numeric",
-            month: "long"
+            weekday: "long", day: "numeric", month: "long"
         });
 
     document.getElementById("profileName").textContent = data.name;
@@ -102,7 +89,6 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("menuBtn").addEventListener("click", () => {
         document.getElementById("sidebar").classList.toggle("open");
     });
-
 });
 
 // ======================================
@@ -110,9 +96,7 @@ document.addEventListener("DOMContentLoaded", () => {
 // ======================================
 
 function updateGreeting() {
-
     const hour = new Date().getHours();
-
     let greeting = "Good evening";
 
     if (hour < 12) greeting = "Good morning";
@@ -127,44 +111,30 @@ function updateGreeting() {
 // ======================================
 
 function setupNavigation() {
-
     document.querySelectorAll(".nav-item[data-page]").forEach(button => {
-
-        button.addEventListener("click", () => {
-            openPage(button.dataset.page);
-        });
-
+        button.addEventListener("click", () => openPage(button.dataset.page));
     });
 
     document.querySelectorAll("[data-go]").forEach(button => {
-
-        button.addEventListener("click", () => {
-            openPage(button.dataset.go);
-        });
-
+        button.addEventListener("click", () => openPage(button.dataset.go));
     });
 }
 
 function openPage(pageId) {
-
     document.querySelectorAll(".page").forEach(page => {
         page.classList.remove("active-page");
     });
 
     const page = document.getElementById(pageId);
-
     if (!page) return;
 
     page.classList.add("active-page");
 
     document.querySelectorAll(".nav-item[data-page]").forEach(button => {
-        button.classList.toggle(
-            "active",
-            button.dataset.page === pageId
-        );
+        button.classList.toggle("active", button.dataset.page === pageId);
     });
 
-    const pageNames = {
+    const names = {
         dashboard: "Dashboard",
         tasks: "My Tasks",
         planner: "Study Planner",
@@ -173,13 +143,12 @@ function openPage(pageId) {
         analytics: "Analytics"
     };
 
-    document.getElementById("pageName").textContent = pageNames[pageId];
+    document.getElementById("pageName").textContent = names[pageId];
 
     if (pageId === "analytics") updateAnalytics();
     if (pageId === "exams") renderExams();
 
     document.getElementById("sidebar").classList.remove("open");
-
     window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -188,71 +157,52 @@ function openPage(pageId) {
 // ======================================
 
 function updateDashboard() {
-
-    const completed = data.tasks.filter(task => task.completed).length;
-    const pending = data.tasks.filter(task => !task.completed).length;
+    const completed = data.tasks.filter(t => t.completed).length;
+    const pending = data.tasks.filter(t => !t.completed).length;
 
     const score = data.tasks.length
-        ? Math.round((completed / data.tasks.length) * 100)
+        ? Math.round(completed / data.tasks.length * 100)
         : 0;
 
     document.getElementById("completedCount").textContent = completed;
     document.getElementById("pendingCount").textContent = pending;
-
     document.getElementById("studyHours").textContent =
         (data.studyMinutes / 60).toFixed(1) + "h";
+    document.getElementById("productivityScore").textContent = score + "%";
 
-    document.getElementById("productivityScore").textContent =
-        score + "%";
-
-    const todayTasks = data.tasks.filter(task =>
-        task.date === todayString()
-    );
-
-    const todayCompleted = todayTasks.filter(task =>
-        task.completed
-    ).length;
+    const todayTasks = data.tasks.filter(t => t.date === todayString());
+    const todayCompleted = todayTasks.filter(t => t.completed).length;
 
     const progress = todayTasks.length
-        ? Math.round((todayCompleted / todayTasks.length) * 100)
+        ? Math.round(todayCompleted / todayTasks.length * 100)
         : 0;
 
-    document.getElementById("progressPercent").textContent =
-        progress + "%";
-
+    document.getElementById("progressPercent").textContent = progress + "%";
     document.getElementById("progressRing").style.background =
         `conic-gradient(var(--purple) ${progress * 3.6}deg, #32263f 0deg)`;
 
-    const dashboardTasks = document.getElementById("dashboardTasks");
+    const container = document.getElementById("dashboardTasks");
 
-    if (todayTasks.length === 0) {
-        dashboardTasks.innerHTML =
+    if (!todayTasks.length) {
+        container.innerHTML =
             `<div class="empty-state">No tasks scheduled for today. Add your first task!</div>`;
     } else {
-
-        dashboardTasks.innerHTML = todayTasks.slice(0, 5).map(task => `
+        container.innerHTML = todayTasks.slice(0, 5).map(task => `
             <div class="task-row">
-                <input class="task-check"
-                    type="checkbox"
+                <input class="task-check" type="checkbox"
                     data-task-check="${task.id}"
                     ${task.completed ? "checked" : ""}>
-
                 <div class="task-info ${task.completed ? "task-done" : ""}">
                     <h4>${escapeHTML(task.title)}</h4>
                     <p>${escapeHTML(task.category)} · ${formatDate(task.date)}</p>
                 </div>
-
-                <span class="priority ${task.priority}">
-                    ${task.priority}
-                </span>
+                <span class="priority ${task.priority}">${task.priority}</span>
             </div>
         `).join("");
     }
 
-    dashboardTasks.querySelectorAll("[data-task-check]").forEach(input => {
-        input.addEventListener("change", () => {
-            toggleTask(input.dataset.taskCheck);
-        });
+    container.querySelectorAll("[data-task-check]").forEach(input => {
+        input.addEventListener("change", () => toggleTask(input.dataset.taskCheck));
     });
 
     renderUpcomingExams();
@@ -265,28 +215,15 @@ function updateDashboard() {
 let currentFilter = "all";
 
 function setupForms() {
-
-    document.getElementById("addTaskBtn").addEventListener("click", () => {
-        openModal("taskModal");
-    });
-
-    document.getElementById("quickAddBtn").addEventListener("click", () => {
-        openModal("taskModal");
-    });
-
-    document.getElementById("addPlanBtn").addEventListener("click", () => {
-        openModal("planModal");
-    });
-
-    document.getElementById("addExamBtn").addEventListener("click", () => {
-        openModal("examModal");
-    });
+    document.getElementById("addTaskBtn").addEventListener("click", () => openModal("taskModal"));
+    document.getElementById("quickAddBtn").addEventListener("click", () => openModal("taskModal"));
+    document.getElementById("addPlanBtn").addEventListener("click", () => openModal("planModal"));
+    document.getElementById("addExamBtn").addEventListener("click", () => openModal("examModal"));
 
     document.getElementById("taskDate").value = todayString();
     document.getElementById("examDate").min = todayString();
 
     document.getElementById("taskForm").addEventListener("submit", event => {
-
         event.preventDefault();
 
         const task = {
@@ -301,23 +238,18 @@ function setupForms() {
         if (!task.title || !task.date) return;
 
         data.tasks.push(task);
-
         saveData();
         renderTasks();
         updateDashboard();
 
         closeModal("taskModal");
         event.target.reset();
-
         document.getElementById("taskDate").value = todayString();
-
         showToast("Task added successfully!");
     });
 
     document.querySelectorAll("[data-filter]").forEach(button => {
-
         button.addEventListener("click", () => {
-
             currentFilter = button.dataset.filter;
 
             document.querySelectorAll("[data-filter]").forEach(btn => {
@@ -325,27 +257,17 @@ function setupForms() {
             });
 
             button.classList.add("selected");
-
             renderTasks();
         });
-
     });
-
 }
 
 function renderTasks() {
-
     const container = document.getElementById("allTasks");
-
     let tasks = [...data.tasks];
 
-    if (currentFilter === "pending") {
-        tasks = tasks.filter(task => !task.completed);
-    }
-
-    if (currentFilter === "completed") {
-        tasks = tasks.filter(task => task.completed);
-    }
+    if (currentFilter === "pending") tasks = tasks.filter(t => !t.completed);
+    if (currentFilter === "completed") tasks = tasks.filter(t => t.completed);
 
     tasks.sort((a, b) => a.date.localeCompare(b.date));
 
@@ -357,77 +279,55 @@ function renderTasks() {
 
     container.innerHTML = tasks.map(task => `
         <div class="task-row">
-            <input
-                type="checkbox"
-                class="task-check"
+            <input type="checkbox" class="task-check"
                 data-task-check="${task.id}"
                 ${task.completed ? "checked" : ""}>
-
             <div class="task-info ${task.completed ? "task-done" : ""}">
                 <h4>${escapeHTML(task.title)}</h4>
                 <p>${escapeHTML(task.category)} · Due ${formatDate(task.date)}</p>
             </div>
-
-            <span class="priority ${task.priority}">
-                ${task.priority}
-            </span>
-
-            <button class="delete-btn"
-                data-delete-task="${task.id}"
-                title="Delete task">
+            <span class="priority ${task.priority}">${task.priority}</span>
+            <button class="delete-btn" data-delete-task="${task.id}">
                 <i class="fa-solid fa-trash"></i>
             </button>
         </div>
     `).join("");
 
     container.querySelectorAll("[data-task-check]").forEach(input => {
-        input.addEventListener("change", () => {
-            toggleTask(input.dataset.taskCheck);
-        });
+        input.addEventListener("change", () => toggleTask(input.dataset.taskCheck));
     });
 
     container.querySelectorAll("[data-delete-task]").forEach(button => {
-        button.addEventListener("click", () => {
-            deleteTask(button.dataset.deleteTask);
-        });
+        button.addEventListener("click", () => deleteTask(button.dataset.deleteTask));
     });
-
 }
 
 function toggleTask(id) {
-
-    const task = data.tasks.find(item => item.id === id);
-
+    const task = data.tasks.find(t => t.id === id);
     if (!task) return;
 
     task.completed = !task.completed;
 
     if (task.completed) {
-        data.completedDates[todayString()] =
-            (data.completedDates[todayString()] || 0) + 1;
-
+        const today = todayString();
+        data.completedDates[today] = (data.completedDates[today] || 0) + 1;
         showToast("Great job! Task completed! ✨");
     }
 
     saveData();
-
     renderTasks();
     updateDashboard();
     updateAnalytics();
 }
 
 function deleteTask(id) {
-
     if (!confirm("Are you sure you want to delete this task?")) return;
 
-    data.tasks = data.tasks.filter(task => task.id !== id);
-
+    data.tasks = data.tasks.filter(t => t.id !== id);
     saveData();
-
     renderTasks();
     updateDashboard();
     updateAnalytics();
-
     showToast("Task deleted.");
 }
 
@@ -436,7 +336,6 @@ function deleteTask(id) {
 // ======================================
 
 document.getElementById("planForm").addEventListener("submit", event => {
-
     event.preventDefault();
 
     const plan = {
@@ -450,29 +349,20 @@ document.getElementById("planForm").addEventListener("submit", event => {
     if (!plan.subject || !plan.time || !plan.duration) return;
 
     data.plans.push(plan);
-
     saveData();
     renderPlans();
-
     closeModal("planModal");
     event.target.reset();
-
     showToast("Study session scheduled!");
 });
 
 function renderPlans() {
-
     const container = document.getElementById("studyPlans");
+    const order = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
-    const dayOrder = [
-        "Monday", "Tuesday", "Wednesday",
-        "Thursday", "Friday", "Saturday", "Sunday"
-    ];
-
-    const plans = [...data.plans].sort((a, b) => {
-        return dayOrder.indexOf(a.day) - dayOrder.indexOf(b.day)
-            || a.time.localeCompare(b.time);
-    });
+    const plans = [...data.plans].sort((a, b) =>
+        order.indexOf(a.day) - order.indexOf(b.day) || a.time.localeCompare(b.time)
+    );
 
     if (!plans.length) {
         container.innerHTML =
@@ -482,38 +372,25 @@ function renderPlans() {
 
     container.innerHTML = plans.map(plan => `
         <div class="plan-row">
-            <div class="plan-time">
-                ${plan.time}
-            </div>
-
+            <div class="plan-time">${plan.time}</div>
             <div class="plan-details">
                 <h4>${escapeHTML(plan.subject)}</h4>
                 <span>${plan.day} · ${plan.duration} minutes</span>
             </div>
-
-            <button class="delete-btn"
-                data-delete-plan="${plan.id}">
+            <button class="delete-btn" data-delete-plan="${plan.id}">
                 <i class="fa-solid fa-trash"></i>
             </button>
         </div>
     `).join("");
 
     container.querySelectorAll("[data-delete-plan]").forEach(button => {
-
         button.addEventListener("click", () => {
-
-            data.plans = data.plans.filter(plan =>
-                plan.id !== button.dataset.deletePlan
-            );
-
+            data.plans = data.plans.filter(p => p.id !== button.dataset.deletePlan);
             saveData();
             renderPlans();
-
             showToast("Study session removed.");
         });
-
     });
-
 }
 
 // ======================================
@@ -521,7 +398,6 @@ function renderPlans() {
 // ======================================
 
 document.getElementById("examForm").addEventListener("submit", event => {
-
     event.preventDefault();
 
     const exam = {
@@ -539,34 +415,25 @@ document.getElementById("examForm").addEventListener("submit", event => {
     }
 
     data.exams.push(exam);
-
     saveData();
     renderExams();
     renderUpcomingExams();
 
     closeModal("examModal");
     event.target.reset();
-
     document.getElementById("examDate").min = todayString();
-
     showToast("Exam added successfully!");
 });
 
 function getExamDays(date) {
-
     const today = new Date(todayString() + "T00:00:00");
     const examDate = new Date(date + "T00:00:00");
-
     return Math.ceil((examDate - today) / 86400000);
 }
 
 function renderExams() {
-
     const container = document.getElementById("examList");
-
-    const exams = [...data.exams].sort((a, b) =>
-        a.date.localeCompare(b.date)
-    );
+    const exams = [...data.exams].sort((a, b) => a.date.localeCompare(b.date));
 
     if (!exams.length) {
         container.innerHTML =
@@ -575,26 +442,16 @@ function renderExams() {
     }
 
     container.innerHTML = exams.map(exam => {
-
         const days = getExamDays(exam.date);
 
         return `
             <div class="exam-card">
                 <span class="exam-type">${escapeHTML(exam.type)}</span>
-
                 <h3>${escapeHTML(exam.subject)}</h3>
-
                 <p>${formatDate(exam.date)}</p>
-
-                <div class="exam-days">
-                    ${days === 0 ? "Today!" : days + " days"}
-                </div>
-
+                <div class="exam-days">${days === 0 ? "Today!" : days + " days"}</div>
                 <p>${days === 0 ? "Your exam is today!" : "Remaining until exam"}</p>
-
-                <button class="delete-btn"
-                    data-delete-exam="${exam.id}"
-                    style="margin-top:15px">
+                <button class="delete-btn" data-delete-exam="${exam.id}" style="margin-top:15px">
                     <i class="fa-solid fa-trash"></i> Remove
                 </button>
             </div>
@@ -602,38 +459,28 @@ function renderExams() {
     }).join("");
 
     container.querySelectorAll("[data-delete-exam]").forEach(button => {
-
         button.addEventListener("click", () => {
-
             if (!confirm("Delete this exam?")) return;
 
-            data.exams = data.exams.filter(exam =>
-                exam.id !== button.dataset.deleteExam
-            );
-
+            data.exams = data.exams.filter(e => e.id !== button.dataset.deleteExam);
             saveData();
             renderExams();
             renderUpcomingExams();
-
             showToast("Exam removed.");
         });
-
     });
-
 }
 
 function renderUpcomingExams() {
-
     const container = document.getElementById("upcomingExams");
 
     const exams = data.exams
-        .filter(exam => exam.date >= todayString())
+        .filter(e => e.date >= todayString())
         .sort((a, b) => a.date.localeCompare(b.date))
         .slice(0, 3);
 
     if (!exams.length) {
-        container.innerHTML =
-            `<div class="empty-state">No upcoming exams added.</div>`;
+        container.innerHTML = `<div class="empty-state">No upcoming exams added.</div>`;
         return;
     }
 
@@ -646,81 +493,116 @@ function renderUpcomingExams() {
             </div>
         </div>
     `).join("");
-
 }
 
 // ======================================
-// POMODORO TIMER
+// FOCUS TIMER
 // ======================================
 
-let timerSeconds = 25 * 60;
+let timerSeconds = 2 * 60 * 60;
 let timerInterval = null;
 let timerRunning = false;
 let currentMode = "Focus";
-let currentDuration = 25;
+let currentDuration = 120;
+
+const timerDurations = {
+    "Focus": [
+        { minutes: 60, label: "1 Hour", detail: "60 min" },
+        { minutes: 120, label: "2 Hours", detail: "120 min" }
+    ],
+    "Short Break": [
+        { minutes: 5, label: "5 min", detail: "Quick refresh" },
+        { minutes: 10, label: "10 min", detail: "Relax a little" },
+        { minutes: 15, label: "15 min", detail: "Recharge" }
+    ],
+    "Short Focus": [
+        { minutes: 15, label: "15 min", detail: "Quick focus" },
+        { minutes: 20, label: "20 min", detail: "Stay productive" },
+        { minutes: 25, label: "25 min", detail: "Deep concentration" }
+    ]
+};
 
 function setupTimer() {
-
     document.querySelectorAll(".mode-btn").forEach(button => {
-
-        button.addEventListener("click", () => {
-
-            stopTimer();
-
-            document.querySelectorAll(".mode-btn").forEach(btn => {
-                btn.classList.remove("active");
-            });
-
-            button.classList.add("active");
-
-            currentDuration = Number(button.dataset.minutes);
-            currentMode = button.dataset.mode;
-
-            timerSeconds = currentDuration * 60;
-
-            updateTimerDisplay();
-
-            document.getElementById("timerModeLabel").textContent =
-                currentMode.toUpperCase() + " SESSION";
-
-            document.getElementById("timerStatus").textContent =
-                "Ready when you are.";
-
-            document.getElementById("miniTimerLabel").textContent =
-                currentMode.toUpperCase();
-        });
-
+        button.addEventListener("click", () => changeTimerMode(button.dataset.mode));
     });
 
     document.getElementById("startTimer").addEventListener("click", () => {
-
         if (timerRunning) {
             stopTimer();
-            return;
+            document.getElementById("timerStatus").textContent = "Paused. Take your time.";
+        } else {
+            startTimer();
         }
-
-        startTimer();
     });
 
     document.getElementById("resetTimer").addEventListener("click", () => {
-
         stopTimer();
-
         timerSeconds = currentDuration * 60;
-
         updateTimerDisplay();
-
-        document.getElementById("timerStatus").textContent =
-            "Timer reset. Ready to start!";
-
+        document.getElementById("timerStatus").textContent = "Timer reset. Ready to start!";
     });
 
+    renderDurationOptions();
+    updateTimerDisplay();
+}
+
+function changeTimerMode(mode) {
+    if (!timerDurations[mode]) return;
+
+    stopTimer();
+    currentMode = mode;
+
+    document.querySelectorAll(".mode-btn").forEach(button => {
+        button.classList.toggle("active", button.dataset.mode === mode);
+    });
+
+    document.getElementById("durationHeading").textContent = mode + " Duration";
+    document.getElementById("timerModeLabel").textContent = mode.toUpperCase() + " SESSION";
+    document.getElementById("miniTimerLabel").textContent = mode.toUpperCase();
+    document.getElementById("timerStatus").textContent = "Ready when you are.";
+
+    renderDurationOptions();
+}
+
+function renderDurationOptions() {
+    const container = document.getElementById("durationOptions");
+    const options = timerDurations[currentMode];
+
+    if (!options.some(option => option.minutes === currentDuration)) {
+        currentDuration = options[0].minutes;
+    }
+
+    container.innerHTML = options.map(option => `
+        <button class="duration-btn ${option.minutes === currentDuration ? "selected" : ""}"
+            type="button" data-minutes="${option.minutes}">
+            ${option.label}
+            <small>${option.detail}</small>
+        </button>
+    `).join("");
+
+    container.querySelectorAll(".duration-btn").forEach(button => {
+        button.addEventListener("click", () => {
+            if (timerRunning) stopTimer();
+
+            currentDuration = Number(button.dataset.minutes);
+            timerSeconds = currentDuration * 60;
+
+            container.querySelectorAll(".duration-btn").forEach(option => {
+                option.classList.toggle("selected", option === button);
+            });
+
+            document.getElementById("timerStatus").textContent = "Ready when you are.";
+            updateTimerDisplay();
+        });
+    });
+
+    timerSeconds = currentDuration * 60;
     updateTimerDisplay();
 }
 
 function startTimer() {
-
-    if (timerRunning) return;
+    if (timerRunning || timerSeconds <= 0) return;
 
     timerRunning = true;
 
@@ -731,83 +613,56 @@ function startTimer() {
         "Stay focused. You've got this!";
 
     timerInterval = setInterval(() => {
-
         timerSeconds--;
-
         updateTimerDisplay();
 
-        if (timerSeconds <= 0) {
-            finishTimer();
-        }
-
+        if (timerSeconds <= 0) finishTimer();
     }, 1000);
-
 }
 
 function stopTimer() {
-
     clearInterval(timerInterval);
-
+    timerInterval = null;
     timerRunning = false;
 
     const button = document.getElementById("startTimer");
-
-    button.innerHTML = '<i class="fa-solid fa-play"></i> Start';
-
+    if (button) {
+        button.innerHTML = '<i class="fa-solid fa-play"></i> Start';
+    }
 }
 
 function finishTimer() {
-
     stopTimer();
+    timerSeconds = 0;
 
-    if (currentMode === "Focus") {
-
+    if (currentMode === "Focus" || currentMode === "Short Focus") {
         data.sessions++;
-
         data.studyMinutes += currentDuration;
-
         saveData();
 
-        document.getElementById("sessionCount").textContent =
-            data.sessions;
-
-        showToast("Focus session completed! Excellent work! 🎉");
-
+        showToast("Focus session completed! Take a short break. 🎉");
         updateDashboard();
         updateAnalytics();
-
     } else {
-        showToast("Break completed! Time to get back.");
+        showToast("Break completed! Ready for another focus session?");
     }
 
-    document.getElementById("timerStatus").textContent =
-        "Session completed!";
-
-    timerSeconds = 0;
+    document.getElementById("timerStatus").textContent = "Session completed!";
     updateTimerDisplay();
-
-    document.getElementById("startTimer").disabled = true;
-
-    setTimeout(() => {
-        document.getElementById("startTimer").disabled = false;
-    }, 1500);
-
 }
 
 function updateTimerDisplay() {
-
-    const minutes = Math.floor(timerSeconds / 60);
+    const hours = Math.floor(timerSeconds / 3600);
+    const minutes = Math.floor((timerSeconds % 3600) / 60);
     const seconds = timerSeconds % 60;
 
-    const formatted =
-        String(minutes).padStart(2, "0") + ":" +
-        String(seconds).padStart(2, "0");
+    const formatted = hours > 0
+        ? `${hours}:${String(minutes).padStart(2,"0")}:${String(seconds).padStart(2,"0")}`
+        : `${String(minutes).padStart(2,"0")}:${String(seconds).padStart(2,"0")}`;
 
     document.getElementById("mainTimer").textContent = formatted;
     document.getElementById("miniTimer").textContent = formatted;
-
-    document.getElementById("sessionCount").textContent =
-        data.sessions;
+    document.getElementById("sessionCount").textContent = data.sessions;
 }
 
 // ======================================
@@ -815,43 +670,33 @@ function updateTimerDisplay() {
 // ======================================
 
 function updateAnalytics() {
-
-    const completed = data.tasks.filter(task => task.completed).length;
+    const completed = data.tasks.filter(t => t.completed).length;
 
     const rate = data.tasks.length
-        ? Math.round((completed / data.tasks.length) * 100)
+        ? Math.round(completed / data.tasks.length * 100)
         : 0;
 
     document.getElementById("analyticsCompleted").textContent = completed;
-
     document.getElementById("analyticsHours").textContent =
         (data.studyMinutes / 60).toFixed(1) + "h";
-
-    document.getElementById("analyticsSessions").textContent =
-        data.sessions;
-
-    document.getElementById("analyticsRate").textContent =
-        rate + "%";
+    document.getElementById("analyticsSessions").textContent = data.sessions;
+    document.getElementById("analyticsRate").textContent = rate + "%";
 
     renderWeeklyChart();
 }
 
 function renderWeeklyChart() {
-
     const container = document.getElementById("weeklyChart");
-
     const days = [];
 
     for (let i = 6; i >= 0; i--) {
-
         const date = new Date();
-
         date.setDate(date.getDate() - i);
 
         const key = [
             date.getFullYear(),
-            String(date.getMonth() + 1).padStart(2, "0"),
-            String(date.getDate()).padStart(2, "0")
+            String(date.getMonth()+1).padStart(2,"0"),
+            String(date.getDate()).padStart(2,"0")
         ].join("-");
 
         days.push({
@@ -860,24 +705,19 @@ function renderWeeklyChart() {
         });
     }
 
-    const max = Math.max(1, ...days.map(day => day.count));
+    const max = Math.max(1, ...days.map(d => d.count));
 
     container.innerHTML = days.map(day => {
-
-        const height = Math.max(4, (day.count / max) * 100);
+        const height = Math.max(4, day.count / max * 100);
 
         return `
             <div class="chart-column">
-                <div class="chart-bar"
-                    style="height:${height}%"
-                    title="${day.count} tasks completed">
-                </div>
+                <div class="chart-bar" style="height:${height}%"
+                    title="${day.count} tasks completed"></div>
                 <span>${day.name}</span>
             </div>
         `;
-
     }).join("");
-
 }
 
 // ======================================
@@ -885,14 +725,12 @@ function renderWeeklyChart() {
 // ======================================
 
 function setupSettings() {
-
     document.getElementById("settingsBtn").addEventListener("click", () => {
         document.getElementById("nameInput").value = data.name;
         openModal("settingsModal");
     });
 
     document.getElementById("settingsForm").addEventListener("submit", event => {
-
         event.preventDefault();
 
         const name = document.getElementById("nameInput").value.trim();
@@ -903,20 +741,15 @@ function setupSettings() {
         }
 
         data.name = name;
-
         saveData();
 
         document.getElementById("profileName").textContent = name;
-
         updateGreeting();
-
         closeModal("settingsModal");
-
         showToast("Profile updated successfully!");
     });
 
     document.getElementById("resetData").addEventListener("click", () => {
-
         const confirmed = confirm(
             "Are you sure? All your FocusFlow data will be permanently deleted."
         );
@@ -931,22 +764,18 @@ function setupSettings() {
         };
 
         saveData();
-
         stopTimer();
-
         closeModal("settingsModal");
 
         renderTasks();
         renderPlans();
         renderExams();
-
         updateDashboard();
         updateAnalytics();
         updateGreeting();
 
         showToast("Workspace has been reset.");
     });
-
 }
 
 // ======================================
@@ -954,15 +783,13 @@ function setupSettings() {
 // ======================================
 
 function toggleTheme() {
-
     document.body.classList.toggle("light");
 
     data.lightMode = document.body.classList.contains("light");
 
-    document.getElementById("themeBtn").innerHTML =
-        data.lightMode
-            ? '<i class="fa-solid fa-sun"></i>'
-            : '<i class="fa-solid fa-moon"></i>';
+    document.getElementById("themeBtn").innerHTML = data.lightMode
+        ? '<i class="fa-solid fa-sun"></i>'
+        : '<i class="fa-solid fa-moon"></i>';
 
     saveData();
 }
@@ -972,37 +799,23 @@ function toggleTheme() {
 // ======================================
 
 function setupModals() {
-
     document.querySelectorAll("[data-close]").forEach(button => {
-
-        button.addEventListener("click", () => {
-            closeModal(button.dataset.close);
-        });
-
+        button.addEventListener("click", () => closeModal(button.dataset.close));
     });
 
     document.querySelectorAll(".modal-overlay").forEach(overlay => {
-
         overlay.addEventListener("click", event => {
-
-            if (event.target === overlay) {
-                closeModal(overlay.id);
-            }
-
+            if (event.target === overlay) closeModal(overlay.id);
         });
-
     });
 
     document.addEventListener("keydown", event => {
-
         if (event.key === "Escape") {
             document.querySelectorAll(".modal-overlay.show").forEach(modal => {
                 closeModal(modal.id);
             });
         }
-
     });
-
 }
 
 function openModal(id) {
@@ -1020,11 +833,9 @@ function closeModal(id) {
 let toastTimeout;
 
 function showToast(message) {
-
     const toast = document.getElementById("toast");
 
     toast.textContent = message;
-
     toast.classList.add("show");
 
     clearTimeout(toastTimeout);
@@ -1032,7 +843,6 @@ function showToast(message) {
     toastTimeout = setTimeout(() => {
         toast.classList.remove("show");
     }, 2800);
-
 }
 
 // ======================================

@@ -1,3 +1,4 @@
+
 :root {
     --bg: #090611;
     --sidebar: #0e0919;
@@ -707,7 +708,67 @@ button {
     display: flex;
     justify-content: center;
     gap: 10px;
-    margin: 35px 0;
+    margin: 35px 0 22px;
+    flex-wrap: wrap;
+}
+
+.timer-duration-panel {
+    max-width: 420px;
+    margin: 0 auto 30px;
+    padding: 18px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 15px;
+}
+
+.duration-heading {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 9px;
+    color: var(--purple-light);
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 15px;
+}
+
+.duration-options {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.duration-btn {
+    min-width: 105px;
+    padding: 12px 16px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text);
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    transition: .2s;
+}
+
+.duration-btn small {
+    display: block;
+    margin-top: 5px;
+    color: var(--muted);
+    font-size: 9px;
+    font-weight: 400;
+}
+
+.duration-btn:hover {
+    border-color: var(--purple);
+    transform: translateY(-2px);
+}
+
+.duration-btn.selected {
+    background: #a970ff22;
+    border-color: var(--purple);
+    color: var(--purple-light);
+    box-shadow: 0 0 15px #a970ff18;
 }
 
 .big-timer-circle {
@@ -719,8 +780,9 @@ button {
 
 .big-timer-circle h2 {
     font-family: 'Outfit',sans-serif;
-    font-size: 65px;
+    font-size: clamp(42px, 8vw, 65px);
     margin: 10px 0;
+    font-variant-numeric: tabular-nums;
 }
 
 .big-timer-circle p {
@@ -1000,7 +1062,7 @@ body.light .quote-card {
 
 /* RESPONSIVE */
 
-@media(max-width:1100px) {
+@media (max-width: 1100px) {
     .stats-grid {
         grid-template-columns: repeat(2,1fr);
     }
@@ -1011,21 +1073,20 @@ body.light .quote-card {
     }
 }
 
-@media(max-width:760px) {
+@media (max-width: 760px) {
     .sidebar {
         transform: translateX(-100%);
-        transition: .3s;
+        transition: transform .3s ease;
     }
 
     .sidebar.open {
         transform: translateX(0);
-        box-shadow: 20px 0 50px #0008;
     }
 
     .main-content {
         width: 100%;
         margin-left: 0;
-        padding: 0 16px 35px;
+        padding: 0 17px 35px;
     }
 
     .menu-btn {
@@ -1033,8 +1094,12 @@ body.light .quote-card {
     }
 
     .topbar {
-        height: 65px;
+        gap: 12px;
         margin-bottom: 25px;
+    }
+
+    .breadcrumb {
+        margin-right: auto;
     }
 
     .date-display {
@@ -1044,10 +1109,7 @@ body.light .quote-card {
     .welcome-section {
         align-items: flex-start;
         gap: 15px;
-    }
-
-    .welcome-date {
-        display: none;
+        flex-direction: column;
     }
 
     .dashboard-grid {
@@ -1060,14 +1122,30 @@ body.light .quote-card {
 
     .page-heading {
         align-items: flex-start;
+        flex-direction: column;
     }
 
-    .page-heading .primary-btn {
-        padding: 11px;
-        font-size: 10px;
+    .big-timer-circle {
+        width: 260px;
+        height: 260px;
     }
 
+    .timer-mode {
+        gap: 6px;
+    }
+
+    .mode-btn {
+        padding: 9px 12px;
+    }
+
+    .timer-controls {
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 450px) {
     .stats-grid {
+        grid-template-columns: 1fr 1fr;
         gap: 10px;
     }
 
@@ -1080,33 +1158,20 @@ body.light .quote-card {
     }
 
     .big-timer-circle {
-        width: 250px;
-        height: 250px;
+        width: 235px;
+        height: 235px;
     }
 
-    .big-timer-circle h2 {
-        font-size: 52px;
-    }
-}
-
-@media(max-width:400px) {
-    .stats-grid {
-        grid-template-columns: 1fr 1fr;
+    .duration-btn {
+        min-width: 90px;
+        padding: 10px;
     }
 
-    .stat-card {
-        padding: 12px;
+    .panel {
+        padding: 17px;
     }
 
-    .stat-top {
-        font-size: 9px;
-    }
-
-    .task-row {
-        gap: 8px;
-    }
-
-    .priority {
-        font-size: 8px;
+    .modal {
+        padding: 20px;
     }
 }

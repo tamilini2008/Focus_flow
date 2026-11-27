@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -152,7 +153,7 @@
                     <div class="mini-timer">
                         <div class="timer-circle">
                             <div>
-                                <h2 id="miniTimer">25:00</h2>
+                                <h2 id="miniTimer">2:00:00</h2>
                                 <span id="miniTimerLabel">FOCUS TIME</span>
                             </div>
                         </div>
@@ -240,6 +241,7 @@
             </div>
         </section>
 
+        <!-- FOCUS TIMER -->
         <section class="page" id="timer">
             <div class="timer-page">
                 <span class="eyebrow">DEEP WORK MODE</span>
@@ -247,15 +249,26 @@
                 <p>One session at a time. One goal at a time.</p>
 
                 <div class="timer-mode">
-                    <button class="mode-btn active" data-minutes="25" data-mode="Focus">Focus</button>
-                    <button class="mode-btn" data-minutes="5" data-mode="Short Break">Short Break</button>
-                    <button class="mode-btn" data-minutes="15" data-mode="Long Break">Long Break</button>
+                    <button class="mode-btn active" data-mode="Focus">Focus</button>
+                    <button class="mode-btn" data-mode="Short Break">Short Break</button>
+                    <button class="mode-btn" data-mode="Short Focus">Short Focus</button>
+                </div>
+
+                <div class="timer-duration-panel">
+                    <div class="duration-heading">
+                        <i class="fa-regular fa-clock"></i>
+                        <span id="durationHeading">Focus Duration</span>
+                    </div>
+                    <div class="duration-options" id="durationOptions">
+                        <button class="duration-btn" data-minutes="60">1 Hour <small>60 min</small></button>
+                        <button class="duration-btn selected" data-minutes="120">2 Hours <small>120 min</small></button>
+                    </div>
                 </div>
 
                 <div class="big-timer-circle">
                     <div>
                         <span id="timerModeLabel">FOCUS SESSION</span>
-                        <h2 id="mainTimer">25:00</h2>
+                        <h2 id="mainTimer">2:00:00</h2>
                         <p id="timerStatus">Ready when you are.</p>
                     </div>
                 </div>
